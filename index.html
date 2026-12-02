@@ -66,14 +66,14 @@ header .gomb{min-height:42px;padding:0 20px;font-size:15px}
 .kapcs button i{width:10px;height:10px;border-radius:50%;background:var(--hideg-vil);display:block}
 .kapcs button[data-m=tel] i{background:var(--meleg)}
 .kapcs button[aria-pressed=true]{background:#fff;color:var(--ej)}
-.also{position:absolute;left:max(20px,3.6vw,env(safe-area-inset-left,0px));right:max(20px,3.6vw,env(safe-area-inset-right,0px));bottom:calc(26px + env(safe-area-inset-bottom,0px));z-index:3;display:flex;align-items:flex-end;gap:22px;color:#fff;pointer-events:none}
+.also{transform:translateZ(0);position:absolute;left:max(20px,3.6vw,env(safe-area-inset-left,0px));right:max(20px,3.6vw,env(safe-area-inset-right,0px));bottom:calc(26px + env(safe-area-inset-bottom,0px));z-index:3;display:flex;align-items:flex-end;gap:22px;color:#fff;pointer-events:none}
 .homerseklet{flex:none;padding:12px 18px;border-radius:18px;background:#0b1530d9;border:1px solid #ffffff2e;min-width:132px}
 .homerseklet b{display:block;font:800 30px/1 Mona,sans-serif;font-stretch:90%;font-variant-numeric:tabular-nums}
 .homerseklet small{display:block;margin-top:5px;font-size:12.5px;color:#c9d6ee}
 .felirat{position:relative;flex:1;min-height:3.2em;max-width:520px}
-.felirat p{position:absolute;left:0;bottom:0;font-size:clamp(15px,1.25vw,18px);line-height:1.45;opacity:0;transition:opacity .35s;text-shadow:0 1px 14px #08122dcc}
+.felirat p{position:absolute;left:0;bottom:0;font-size:clamp(15px,1.25vw,18px);line-height:1.45;opacity:0;transition:opacity .35s;text-shadow:0 1px 6px #08122dcc}
 .felirat p.aktiv{opacity:1}
-.jelmagy{flex:none;display:flex;flex-direction:column;gap:6px;align-items:stretch;opacity:0;transition:opacity .35s;font-size:14px;color:#fff;text-align:center;text-shadow:0 1px 10px #08122dcc}
+.jelmagy{flex:none;display:flex;flex-direction:column;gap:6px;align-items:stretch;opacity:0;transition:opacity .35s;font-size:14px;color:#fff;text-align:center;text-shadow:0 1px 5px #08122dcc}
 .jelmagy i{display:block;height:12px;border-radius:99px;min-width:260px;background:linear-gradient(90deg,#231a9c,#1f6fdc,#6a3ca8,#d0364b,#ff8a1f,#ffde4a)}
 .jelmagy div{display:flex;justify-content:space-between}
 .jelmagy em{font-style:normal;color:#c9d6ee}
@@ -336,6 +336,7 @@ const FELIRAT={
   nyar:['Bekapcsolod. A klíma körül hűlni kezd a levegő.','A hűvös levegő szétterül a szobában.','Hőkép: kék a hidegebb, narancs a melegebb rész.'],
   tel:['Bekapcsolod. A klíma meleg levegőt fúj a szobába.','A meleg lassan kitölti a teret.','Hőkép: narancs a melegebb, kék a hidegebb rész.']
 };
+let uFok='',uJm=-1,uGo=-1;
 let mod=[10,11,0,1,2].includes(new Date().getMonth())?'tel':'nyar', G=GEOM.lat, A=false, W=0, H=0, S=1, kesz=false, folyamat=0, piszkos=true, ps=0, tIdo=0, bel=false;
 /* nagy (retina) vagy -kicsi fájl: attól függ, hány képpont jut egy render-képpontra */
 const nagy=()=>S*(window.devicePixelRatio||1)>1.1;
@@ -386,8 +387,8 @@ function rajz(ido){
   gy.style.opacity=(kor*.85).toFixed(3); gy.style.transform=`scale(${Math.max(.0001,r/Rmax).toFixed(4)})`;
   as.style.opacity=(sima(.07,.16,p)*(1-sima(.56,.68,p))).toFixed(3);
   hk.style.opacity=(hok*.9).toFixed(3);
-  const f=M.fok; E.fok.textContent=Math.round(lerp(f[0],f[1],rev))+'°';
-  E.jm.style.opacity=hok>.6?1:0; E.gorg.style.opacity=p<.03?.8:0;
+  const f=M.fok, fk=Math.round(lerp(f[0],f[1],rev))+'°'; if(fk!==uFok){uFok=fk;E.fok.textContent=fk}
+  const jmV=hok>.6?1:0, goV=p<.03?.8:0; if(jmV!==uJm){uJm=jmV;E.jm.style.opacity=jmV} if(goV!==uGo){uGo=goV;E.gorg.style.opacity=goV}
   const l=p<.07?0:(p<.58?(p<.30?0:1):2), li=p<.06?0:(p<.34?0:(p<.58?1:2));
   if(li!==utolsoFelirat){utolsoFelirat=li;E.fel.forEach((e,i)=>e.classList.toggle('aktiv',i===li))}
   fejlec.classList.toggle('tomor',scrollY>20);
