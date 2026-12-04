@@ -47,7 +47,7 @@ header .gomb{min-height:42px;padding:0 20px;font-size:15px}
 .hok{opacity:0}
 .gyuru{position:absolute;border-radius:50%;pointer-events:none;opacity:0;border:3px solid #ffffffb3;box-shadow:0 0 40px 6px #ffffff55,inset 0 0 40px 6px #ffffff33;will-change:transform,opacity}
 .aramlas{position:absolute;pointer-events:none;opacity:0;will-change:opacity;overflow:visible}
-.aramlas path{fill:none;stroke-linecap:round}.aramlas .s{stroke-width:14;opacity:.2;filter:blur(5px)}.aramlas .d{stroke-width:5;stroke-dasharray:.1 16;animation:flow 2.2s linear infinite}.aramlas .d1{animation-duration:2.7s}.aramlas .d2{animation-duration:3.2s}@keyframes flow{to{stroke-dashoffset:-160}}
+.aramlas path{fill:none;stroke-linecap:round}.aramlas .s{stroke-linecap:butt;stroke-width:14;opacity:.2;filter:blur(5px)}.aramlas .d{stroke-width:5;stroke-dasharray:.1 16;animation:flow 2.2s linear infinite}.aramlas .d1{animation-duration:2.7s}.aramlas .d2{animation-duration:3.2s}@keyframes flow{to{stroke-dashoffset:-160}}
 .aramlas .f{transform-box:fill-box;transform-origin:50% 0;animation:fuj 3.6s ease-out infinite;opacity:0}
 .aramlas .f1{animation-delay:.9s}.aramlas .f2{animation-delay:1.8s}.aramlas .f3{animation-delay:2.7s}
 @keyframes fuj{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx,0px),300px) scale(2.3,2.6)}}
@@ -340,7 +340,8 @@ fejMeres(); addEventListener('resize',fejMeres); addEventListener('orientationch
 if(window.ResizeObserver)new ResizeObserver(fejMeres).observe(fejlec);
 const MOD={nyar:{csop:$('#cs-nyar'),ut:'nyar',fok:[31,24],cim:'nyar'},tel:{csop:$('#cs-tel'),ut:'tel',fok:[12,22],cim:'tel'}};
 /* a klíma helye a renderen (törtként): lat = 1800×912, allo = 804×1748 */
-const GEOM={lat:{w:1800,h:912,ax:.5478,ay:.3267,lx:.5427,ly:.3588,fx:.52,fy:.36},allo:{w:804,h:1748,ax:.5211,ay:.4014,lx:.5133,ly:.4218,fx:.5,fy:.42}};
+const GEOM={lat:{w:1800,h:912,ax:.5478,ay:.3267,lx:.5427,ly:.3588,fx:.52,fy:.36,res:[887.5,332.1,1078.3,317.1]},allo:{w:804,h:1748,ax:.5211,ay:.4014,lx:.5133,ly:.4218,fx:.5,fy:.42,res:[289.1,741.2,546.5,730.4]}};
+/* res = a kifúvó rés alsó éle a renderen: bal x,y – jobb x,y (forras/res-meres.mjs) */
 const FELIRAT={
   nyar:['Bekapcsolod. A klíma körül hűlni kezd a levegő.','A hűvös levegő szétterül a szobában.','Hőkép: kék a hidegebb, narancs a melegebb rész.'],
   tel:['Bekapcsolod. A klíma meleg levegőt fúj a szobába.','A meleg lassan kitölti a teret.','Hőkép: narancs a melegebb, kék a hidegebb rész.']
@@ -355,6 +356,18 @@ function betolt(m){const a=allo.matches, n=nagy(), k=m+(a?'A':'L')+(n?'n':'k'); 
   const cs=MOD[m].csop;
   betoltve[k]=Promise.all(['elotte','utana','hok'].map(r=>{const im=cs.querySelector('.'+r); im.width=a?804:1800; im.height=a?1748:912; im.src=kepNev(MOD[m].ut,r,a,!n); return im.decode?im.decode().catch(()=>{}):Promise.resolve()}));
   return betoltve[k]}
+/* a pontsorok a rés alsó élén, a rés szélességén belül indulnak (a két végén 6% ráhagyással), onnan nyílnak szét */
+function aramlasUt(as){
+  const [x0,y0,x1,y1]=G.res, k=A?.62:1, mx=(x0+x1)/2, my=(y0+y1)/2;
+  const utak=as.querySelectorAll('path');
+  for(let i=0;i<7;i++){
+    const u=.06+.88*i/6, x=300+(x0+(x1-x0)*u-mx)/k, y=(y0+(y1-y0)*u-1-my)/k, xv=300+(i-3)*105;
+    const d=`M${x.toFixed(1)} ${y.toFixed(1)}C${x.toFixed(1)} ${(y+120).toFixed(1)} ${xv} 150 ${xv} 400`;
+    utak[2*i].setAttribute('d',d); utak[2*i+1].setAttribute('d',d);
+  }
+  as.style.left=(mx-300)+'px'; as.style.top=my+'px';
+  as.style.transformOrigin='300px 0'; as.style.transform=`scale(${k})`;
+}
 function meret(){
   A=allo.matches; G=A?GEOM.allo:GEOM.lat;
   W=szin.clientWidth; H=Math.min(szin.clientHeight, svhMero.offsetHeight||1e9);
@@ -371,8 +384,7 @@ function meret(){
   Object.values(MOD).forEach(M=>{
     const g=M.csop.querySelector('.gyuru'), as=M.csop.querySelector('.aramlas');
     g.style.cssText=`left:${ax-Rmax}px;top:${ay-Rmax}px;width:${2*Rmax}px;height:${2*Rmax}px`;
-    as.style.left=(G.lx*G.w-300)+'px'; as.style.top=(G.ly*G.h-26)+'px';
-    as.style.transformOrigin='300px 0'; as.style.transform=`scale(${A?.62:1})`;
+    aramlasUt(as);
   });
   piszkos=true;
 }
